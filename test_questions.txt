@@ -1,0 +1,270 @@
+================================================================================
+PARTSELECT CHAT AGENT - COMPREHENSIVE TEST QUESTIONS
+================================================================================
+Generated from data3 analysis - Use these to thoroughly test all intents and flows
+================================================================================
+
+INTENT: COMPATIBILITY_CHECK
+================================================================================
+
+1. Question: "Is PS11752778 compatible with my WDT780SAEM1 model?"
+  
+3. Question: "Does PS10056095 work with WDT780SAEM1?"
+
+
+5. Question: "How do I install PS10056095?"
+
+7. Question: "Can you help me install the Whirlpool Dishwasher Lower Dishrack?"
+   
+8. Question: "Install guide for PS10057160"
+  
+
+9. Question: "My dishwasher is leaking. What should I do?"
+ 
+10. Question: "My Whirlpool refrigerator is not getting cold enough"
+   d Answer: Should find troubleshooting entry "repair_0014" (Refrigerator: Fridge too warm) or similar. Should provide troubleshooting steps and suggest checking air inlet damper.
+
+11. Question: "Ice maker not making ice on my LG fridge"
+    Expected Intent: TROUBLESHOOTING
+    Expected Entities: brand="LG", applianceType="Refrigerator", symptom="ice maker not making ice"
+    Anticipated Answer: Should find troubleshooting entry "repair_0013" (Refrigerator: Ice maker not making ice). Should provide steps about water fill tubes, water inlet valve, ice maker assembly.
+
+12. Question: "My dishwasher won't start"
+    Expected Intent: TROUBLESHOOTING
+    Expected Entities: applianceType="Dishwasher", symptom="will not start" or "won't start"
+    Anticipated Answer: Should find troubleshooting entry "repair_0003" (Dishwasher: Will not start). Should mention checking door latch switches, timers, electronic controls, motor relays, thermal fuses.
+
+13. Question: "Fridge is too warm, what's wrong?"
+    Expected Intent: TROUBLESHOOTING
+    Expected Entities: applianceType="Refrigerator", symptom="too warm" or "fridge too warm"
+    Anticipated Answer: Should find troubleshooting entry "repair_0014" (Refrigerator: Fridge too warm). Should suggest checking air inlet damper.
+
+================================================================================
+INTENT: GENERAL_PRODUCT_SEARCH
+================================================================================
+
+14. Question: "Do you have a part to fix my Kenmore fridge that's not getting cold enough?"
+
+15. Question: "I need a part for my Whirlpool dishwasher that's leaking"
+    Expected Intent: GENERAL_PRODUCT_SEARCH
+    Expected Entities: brand="Whirlpool", applianceType="Dishwasher", symptom="leaking"
+    Anticipated Answer: Should ask for model number (no model provided), provide dishwasher model number help link, store as pendingQuery.
+
+
+17. Question: "What parts do you have for model 10656839605?"
+    
+
+
+20. Question: "Show me parts for a Whirlpool dishwasher that's not cleaning dishes properly"
+    Expected Intent: GENERAL_PRODUCT_SEARCH
+    Expected Entities: brand="Whirlpool", applianceType="Dishwasher", symptom="not cleaning dishes properly"
+    Anticipated Answer: Should ask for model number (no model provided), provide dishwasher model number help link.
+
+21. Question: "10656839605"
+    Expected Intent: GENERAL_PRODUCT_SEARCH (standalone model number)
+    Expected Entities: modelId=10656839605
+    Anticipated Answer: Should:
+    - Recognize as model number
+    - Look up model
+    - Confirm: "Thanks! I found Kenmore Refrigerator model 10656839605. How can I help you with it?"
+    - Update session with currentModelId, currentBrand, currentApplianceType
+
+
+25. Question: "Where do I find my refrigerator model number?"
+    Expected Intent: MODEL_NUMBER_HELP
+    Expected Entities: applianceType="Refrigerator"
+    Anticipated Answer: Should provide link to https://www.partselect.com/Find-Your-Refrigerator-Model-Number/ and explain where to find it (inside compartment, door frame).
+
+
+
+28. Question: "What's the status of my order?"
+    Expected Intent: ORDER_SUPPORT
+    Expected Entities: (none specific)
+    Anticipated Answer: Should explain that live order data isn't available, suggest using order lookup tool on website, checking email, or contacting customer service.
+
+29. Question: "I need to return a part I ordered"
+    Expected Intent: ORDER_SUPPORT
+    Expected Entities: (none specific)
+    Anticipated Answer: Should provide basic order support message, suggest contacting customer service with order number.
+
+
+
+30. Question: "What's the weather today?"
+    Expected Intent: OUT_OF_SCOPE
+    Expected Entities: (none)
+    Anticipated Answer: Should politely explain scope is refrigerator/dishwasher parts only, suggest reframed questions.
+
+31. Question: "How do I cook pasta?"
+    Expected Intent: OUT_OF_SCOPE
+    Expected Entities: (none)
+    Anticipated Answer: Should explain scope limitation, suggest asking about parts, installation, or troubleshooting.
+
+32. Question: "Tell me about washing machines"
+    Expected Intent: OUT_OF_SCOPE (or might be GENERAL_PRODUCT_SEARCH if it searches models)
+    Expected Entities: applianceType="Washer" (if extracted)
+    Anticipated Answer: Should explain that the agent focuses on refrigerators and dishwashers, not washers. May still search but should clarify scope.
+
+================================================================================
+MULTI-STEP FLOW TESTS (Model Number Request Flow)
+================================================================================
+
+33. Question: "My Kenmore fridge is not getting cold enough. What parts can fix this?"
+    Expected Intent: GENERAL_PRODUCT_SEARCH
+    Expected Entities: brand="Kenmore", applianceType="Refrigerator", symptom="not getting cold enough"
+    Anticipated Answer: Should:
+    - Recognize symptom + brand/appliance but NO model
+    - Respond: "Yes, I can help you find parts to fix your Kenmore refrigerator that's not getting cold enough!"
+    - Explain need for model number
+    - Provide links to find model number
+    - Store as pendingQuery with original message and entities
+    Follow-up: User sends "10656839605"
+    Expected: Should:
+    - Recognize as model number
+    - Look up model 10656839605
+    - Update session: currentModelId=10656839605, currentBrand=Kenmore, currentApplianceType=Refrigerator
+    - Re-execute original query (GENERAL_PRODUCT_SEARCH) with merged entities including modelId
+    - Search for parts compatible with 10656839605 that fix "not getting cold enough"
+    - Use two-stage lookup: symptom-based first, then general compatible parts
+    - Show parts that can fix the issue
+    - Clear pendingQuery
+
+34. Question: "Do you have parts to fix a Whirlpool dishwasher that's leaking?"
+    Expected Intent: GENERAL_PRODUCT_SEARCH
+    Expected Entities: brand="Whirlpool", applianceType="Dishwasher", symptom="leaking"
+    Anticipated Answer: Should ask for model number, provide dishwasher model number help link, store as pendingQuery.
+    Follow-up: User sends "WDT780SAEM1"
+    Expected: Should look up model, update session, re-run original query with model, search for compatible parts that fix leaking.
+
+================================================================================
+EDGE CASES & ROBUSTNESS TESTS
+================================================================================
+
+35. Question: "PS11752778"
+    Expected Intent: GENERAL_PRODUCT_SEARCH (or INSTALL_HELP if context suggests)
+    Expected Entities: partId=PS11752778
+    Anticipated Answer: Should find the part (Refrigerator Door Shelf Bin), show product details, or ask what they need help with.
+
+36. Question: "Is PS11752778 compatible with 10656839605?"
+    Expected Intent: COMPATIBILITY_CHECK
+    Expected Entities: partId=PS11752778, modelId=10656839605
+    Anticipated Answer: Should check compatibility.csv - PS11752778 IS compatible with 10656839605. Should confirm compatibility.
+
+37. Question: "How hard is it to install PS10056095?"
+    Expected Intent: GENERAL_PRODUCT_SEARCH (or INSTALL_HELP)
+    Expected Entities: partId=PS10056095
+    Anticipated Answer: Should find part, show install_difficulty (EASY), install_time_minutes (15), and provide install guidance.
+
+38. Question: "What's the price of PS11752778?"
+    Expected Intent: GENERAL_PRODUCT_SEARCH
+    Expected Entities: partId=PS11752778
+    Anticipated Answer: Should find part, show price, availability, and other product details.
+
+39. Question: "My fridge is making a loud noise"
+    Expected Intent: TROUBLESHOOTING
+    Expected Entities: applianceType="Refrigerator", symptom="noisy" or "loud noise"
+    Anticipated Answer: Should find troubleshooting entry "repair_0010" (Refrigerator: Noisy). Should provide troubleshooting steps about evaporator fan motor, condenser fan motor, etc.
+
+40. Question: "Dishwasher not draining properly"
+    Expected Intent: TROUBLESHOOTING
+    Expected Entities: applianceType="Dishwasher", symptom="not draining"
+    Anticipated Answer: Should find troubleshooting entry "repair_0006" (Dishwasher: Not draining). Should mention drain pump motor, timer, drain hose.
+
+41. Question: "I have a GE refrigerator and the ice maker stopped working"
+    Expected Intent: TROUBLESHOOTING or GENERAL_PRODUCT_SEARCH
+    Expected Entities: brand="GE", applianceType="Refrigerator", symptom="ice maker stopped working" or "ice maker not working"
+    Anticipated Answer: Could go either way - if TROUBLESHOOTING, should provide troubleshooting steps. If GENERAL_PRODUCT_SEARCH, should search for ice maker parts and ask for model number.
+
+42. Question: "Can I get a replacement door handle for my refrigerator?"
+    Expected Intent: GENERAL_PRODUCT_SEARCH
+    Expected Entities: applianceType="Refrigerator", keyword="door handle"
+    Anticipated Answer: Should search for door handle parts, show results (e.g., PS10056095), ask for brand/model to narrow down.
+
+43. Question: "My Whirlpool dishwasher model WDT780SAEM1 is not cleaning dishes properly. What parts do I need?"
+    Expected Intent: GENERAL_PRODUCT_SEARCH
+    Expected Entities: brand="Whirlpool", modelId=WDT780SAEM1, applianceType="Dishwasher", symptom="not cleaning dishes properly"
+    Anticipated Answer: Should:
+    - Acknowledge model WDT780SAEM1
+    - Search for parts compatible with WDT780SAEM1 that fix "not cleaning dishes properly"
+    - Use two-stage lookup
+    - Show relevant parts
+
+44. Question: "Help me find a part"
+    Expected Intent: GENERAL_PRODUCT_SEARCH
+    Expected Entities: (minimal)
+    Anticipated Answer: Should ask for more details: part number, model number, appliance type, or symptom.
+
+45. Question: "What parts are available for my appliance?"
+    Expected Intent: GENERAL_PRODUCT_SEARCH
+    Expected Entities: (minimal)
+    Anticipated Answer: Should ask for model number or more details about the appliance.
+
+================================================================================
+SESSION STATE & PRECEDENCE TESTS
+================================================================================
+
+46. Question Sequence:
+    Q1: "I have a Kenmore refrigerator model 10656839605"
+    Expected: Should acknowledge model, update session with currentModelId=10656839605, currentBrand=Kenmore, currentApplianceType=Refrigerator
+    
+    Q2: "Is PS11752778 compatible with it?"
+    Expected: Should use session's currentModelId (10656839605) for compatibility check. Should check PS11752778 compatibility with 10656839605.
+
+47. Question Sequence:
+    Q1: "My Whirlpool dishwasher is leaking"
+    Expected: Should ask for model number, store as pendingQuery
+    
+    Q2: "Actually, it's a GE dishwasher"
+    Expected: Should update brand to GE (current message entities take precedence), still ask for model number
+    
+    Q3: "WDT780SAEM1"
+    Expected: Should recognize as model number, but WDT780SAEM1 is Whirlpool, not GE. Should use model's brand (Whirlpool) from database, update session, re-run original query.
+
+48. Question Sequence:
+    Q1: "Is PS11752778 compatible with 10656839605?"
+    Expected: COMPATIBILITY_CHECK, should check and respond
+    
+    Q2: "What about WDT780SAEM1?"
+    Expected: Should recognize WDT780SAEM1 as a new model (current message takes precedence), should ask which part to check compatibility with, or if continuing compatibility check, should ask for part number.
+
+================================================================================
+FALLBACK RESPONSE TESTS (When Evaluator Marks Response Incorrect)
+================================================================================
+
+49. Question: "Install PS99999999" (non-existent part)
+    Expected Intent: INSTALL_HELP
+    Expected Entities: partId=PS99999999
+    Anticipated Answer: Initial response might try to find part and fail. If evaluator marks incorrect, should use INSTALL_HELP fallback that acknowledges part not found, suggests checking product page, watching videos, or contacting technician.
+
+50. Question: "Is PS99999999 compatible with MODEL999?" (non-existent part/model)
+    Expected Intent: COMPATIBILITY_CHECK
+    Expected Entities: partId=PS99999999, modelId=MODEL999
+    Anticipated Answer: Should use COMPATIBILITY_CHECK fallback: "I'm not able to reliably confirm from my local catalog whether part PS99999999 is compatible with model MODEL999. To be sure: Use the model search or 'Check compatibility' tool on the PartSelect website..."
+
+51. Question: "My XYZ brand refrigerator is making weird sounds" (unknown brand, vague symptom)
+    Expected Intent: TROUBLESHOOTING
+    Expected Entities: brand="XYZ", applianceType="Refrigerator", symptom="weird sounds" or "noisy"
+    Anticipated Answer: If no troubleshooting entry found, should use TROUBLESHOOTING fallback with generic steps for noisy refrigerators.
+
+52. Question: "I need a part for my custom built-in refrigerator" (vague, no model)
+    Expected Intent: GENERAL_PRODUCT_SEARCH
+    Expected Entities: applianceType="Refrigerator"
+    Anticipated Answer: Should use GENERAL_PRODUCT_SEARCH fallback: "I wasn't able to find a specific part match... To help you more precisely, you can: Share your full model number..."
+
+================================================================================
+NOTES FOR TESTING
+================================================================================
+
+- Test that current message entities ALWAYS take precedence over session state
+- Test that COMPATIBILITY_CHECK never falls back to GENERAL_PRODUCT_SEARCH
+- Test that pendingQuery is cleared after model number is provided
+- Test that session state (currentModelId, currentBrand, currentApplianceType) is updated correctly
+- Test that two-stage lookup works: symptom-based first, then general compatible parts
+- Test that fallback responses are used when evaluator marks responses incorrect after retries
+- Test that all links in responses are clickable in the frontend
+- Test that product cards are displayed when uiHints.parts is provided
+- Test that console logs show each AI step with context
+
+================================================================================
+END OF TEST QUESTIONS
+================================================================================
+
